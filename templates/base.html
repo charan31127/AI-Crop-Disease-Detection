@@ -1,0 +1,48 @@
+{% macro icon(name) -%}
+<span class="icon i-{{ name }}" aria-hidden="true"></span>
+{%- endmacro %}
+{% set section = request.endpoint or '' %}
+{% set selected = 'history' if section in ('history', 'result', 'confirm_delete', 'delete') else section %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f8f4">
+    <title>{% block title %}Dashboard{% endblock %} | CropLens</title>
+    <link rel="icon" href="{{ url_for('static', filename='img/favicon.png') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+    <script defer src="{{ url_for('static', filename='app.js') }}"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<aside class="sidebar">
+    <a class="brand" href="{{ url_for('home') }}">
+        <span class="brand-icon">{{ icon('leaf') }}</span>
+        <span><strong>CropLens</strong><small>Crop health workspace</small></span>
+    </a>
+    <nav class="nav" aria-label="Main navigation">
+        {% for endpoint, label, symbol in [
+            ('home', 'Dashboard', 'grid'), ('analyze', 'Analyze Leaf', 'scan'),
+            ('history', 'History', 'clock'), ('catalog', 'Disease Library', 'book')
+        ] %}
+            <a href="{{ url_for(endpoint) }}"{% if selected == endpoint %} aria-current="page"{% endif %}>{{ icon(symbol) }}<span>{{ label }}</span></a>
+        {% endfor %}
+    </nav>
+    <div class="sidebar-model">
+        <div class="model-mark">{{ icon('layers') }}</div>
+        <div><strong>VGG19 classifier</strong><small>PlantVillage model</small></div>
+    </div>
+</aside>
+<div class="workspace">
+    <header class="topbar">
+        <span class="breadcrumb">{% block breadcrumb %}Workspace <span>/</span> Dashboard{% endblock %}</span>
+        <a class="button top-button" href="{{ url_for('analyze') }}">{{ icon('plus') }} New analysis</a>
+    </header>
+    <main id="main" class="content">
+        {% for message in get_flashed_messages() %}<div class="notice success" role="status">{{ message }}</div>{% endfor %}
+        {% block content %}{% endblock %}
+    </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% from '_components.html' import guide %}
+{% block title %}Leaf Analysis Result{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('history') }}">History</a> <span>/</span> Analysis result{% endblock %}
+{% block content %}
+<header class="page-heading heading-actions">
+    <div><h1>Leaf analysis result</h1><p>{{ record.filename }} · <time datetime="{{ record.created_at }}">{{ record.created_at|timestamp }}</time></p></div>
+    <a class="button primary" href="{{ url_for('report', record_id=record.id) }}">{{ icon('download') }} Download PDF</a>
+</header>
+<div class="result-grid">
+    <section class="card panel leaf-panel" aria-labelledby="leaf-heading">
+        <div class="panel-heading"><div><h2 id="leaf-heading">Analyzed image</h2></div>{{ icon('image') }}</div>
+        <img class="result-image" src="{{ url_for('image', record_id=record.id) }}" alt="Leaf image used for this analysis">
+    </section>
+    <section class="card panel result-summary" aria-labelledby="summary-heading">
+        <div class="panel-heading"><div><h2 id="summary-heading">Model prediction</h2></div><span class="pill {{ 'pill-healthy' if record.is_healthy else 'pill-issue' }}">{{ 'Healthy' if record.is_healthy else 'Disease / issue' }}</span></div>
+        <dl class="result-facts">
+            <div><dt>Predicted crop</dt><dd>{{ record.crop }}</dd></div>
+            <div><dt>Predicted disease or status</dt><dd>{{ record.disease }}</dd></div>
+            <div><dt>Model confidence</dt><dd class="confidence">{{ '%.2f'|format(record.confidence) }}%</dd></div>
+        </dl>
+        {% if low_confidence %}<div class="notice warning"><strong>Low-confidence prediction</strong><p>{{ uncertainty_note }}</p></div>{% endif %}
+        <div class="notice neutral">{{ screening_note }}</div>
+    </section>
+    <section class="card panel" aria-labelledby="top-heading">
+        <div class="panel-heading"><div><h2 id="top-heading">Top 3 predictions</h2><p>Ranked by model confidence</p></div>{{ icon('chart') }}</div>
+        <ol class="prediction-list">
+            {% for item in predictions %}
+            <li>
+                <div><strong>{{ item.crop }} · {{ item.disease }}</strong><span>{{ '%.2f'|format(item.confidence) }}%</span></div>
+                <progress max="100" value="{{ item.confidence }}" aria-label="{{ item.crop }} {{ item.disease }} confidence"></progress>
+            </li>
+            {% endfor %}
+        </ol>
+    </section>
+    <section class="card panel" aria-labelledby="details-heading">
+        <div class="panel-heading"><div><h2 id="details-heading">Category guidance</h2></div>{{ icon('book') }}</div>
+        {{ guide(details) }}
+        <a class="text-link profile-link" href="{{ url_for('catalog', category=record.class_name, _anchor='category-profile') }}">Read the full category profile {{ icon('arrow') }}</a>
+    </section>
+</div>
+{% endblock %}

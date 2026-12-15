@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% block title %}Disease Library{% endblock %}
+{% block breadcrumb %}Workspace <span>/</span> Disease Library{% endblock %}
+{% block content %}
+<header class="library-banner">
+    <div>
+        <h1>Disease library</h1>
+        <p>Find crop-specific symptoms, similar conditions, and next steps for all {{ category_count }} PlantVillage categories.</p>
+    </div>
+</header>
+
+<form class="card library-filters" method="get" action="{{ url_for('catalog', _anchor='library-results') }}" aria-label="Filter the disease library">
+    <div class="filter-field">
+        <label for="library-search">Search the library</label>
+        <input id="library-search" name="q" type="search" placeholder="Try leaf scorch or tomato blight" value="{{ query }}" maxlength="120">
+    </div>
+    <div class="filter-field">
+        <label for="library-crop">Crop</label>
+        <select id="library-crop" name="crop">
+            <option value="">All crops</option>
+            {% for name in crops %}<option value="{{ name }}"{% if name == crop %} selected{% endif %}>{{ name }}</option>{% endfor %}
+        </select>
+    </div>
+    <div class="filter-field">
+        <label for="library-kind">Category type</label>
+        <select id="library-kind" name="kind">
+            <option value="">All types</option>
+            <option value="issue"{% if kind == 'issue' %} selected{% endif %}>Diseases and pests</option>
+            <option value="healthy"{% if kind == 'healthy' %} selected{% endif %}>Healthy classes</option>
+        </select>
+    </div>
+    <div class="filter-actions">
+        <button class="button primary" type="submit">Apply filters</button>
+        {% if query or crop or kind %}<a class="text-link" href="{{ url_for('catalog') }}">Clear</a>{% endif %}
+    </div>
+</form>
+
+<div class="library-layout" id="library-results">
+    <aside class="card library-directory" aria-labelledby="directory-title">
+        <div class="directory-header">
+            <h2 id="directory-title">Categories</h2>
+            <span>{{ match_count }} of {{ category_count }}</span>
+        </div>
+        {% if groups %}
+        <nav class="directory-list" aria-label="Disease and healthy categories">
+            {% for crop_name, items in groups.items() %}
+            <div class="directory-group">
+                <h3>{{ crop_name }}</h3>
+                <ul>
+                    {% for item in items %}
+                    <li>
+                        <a data-category="{{ item.name }}" href="{{ url_for('catalog', category=item.name, q=query or None, crop=crop or None, kind=kind or None, _anchor='category-profile') }}"{% if active_profile.name == item.name %} aria-current="true"{% endif %}>
+                            <span class="class-dot {{ 'healthy' if item.healthy else 'issue' }}" aria-hidden="true"></span>
+                            <span>{{ item.disease }}</span>
+                            {{ icon('arrow') }}
+                        </a>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endfor %}
+        </nav>
+        {% endif %}
+    </aside>
+    {% if active_profile %}
+    {% set details = active_profile.details %}
+    <article class="card category-profile" id="category-profile" aria-labelledby="profile-title">
+        <header class="profile-header">
+            <div class="profile-meta">
+                <span>{{ active_profile.crop }}</span>
+                <span class="pill {{ 'pill-healthy' if active_profile.healthy else 'pill-issue' }}">{{ details.kind }}</span>
+            </div>
+            <h2 id="profile-title">{{ active_profile.disease }}</h2>
+            <p class="profile-agent">{{ details.agent }}</p>
+            <p class="profile-description">{{ details.description }}</p>
+        </header>
+        <div class="profile-body">
+            <div class="profile-grid">
+                <section class="profile-section">
+                    <h3>{{ icon('scan') }} What to look for</h3>
+                    <ul>{% for sign in details.signs %}<li>{{ sign }}</li>{% endfor %}</ul>
+                </section>
+                <section class="profile-section">
+                    <h3>{{ icon('leaf') }} {{ 'Scouting context' if active_profile.healthy else 'Conditions and scouting' }}</h3>
+                    <p>{{ details.context }}</p>
+                </section>
+                <section class="profile-section">
+                    <h3>{{ icon('alert') }} {{ 'Natural variation' if active_profile.healthy else 'Similar symptoms' }}</h3>
+                    <p>{{ details.lookalikes }}</p>
+                </section>
+                <section class="profile-section profile-next">
+                    <h3>{{ icon('arrow') }} What to do next</h3>
+                    <p>{{ details.actions }}</p>
+                </section>
+            </div>
+            <footer class="profile-footer">
+                <p>Compare the pattern across several leaves before drawing conclusions from one image.</p>
+                <a class="text-link" href="{{ details.source_url }}">{{ 'Dataset reference' if active_profile.healthy else 'Further reading' }} · {{ details.source_name }} {{ icon('arrow') }}</a>
+            </footer>
+        </div>
+    </article>
+    {% else %}
+    <section class="card panel" id="category-profile">
+        <div class="empty">
+            <span class="stat-icon mint">{{ icon('book') }}</span>
+            <strong>No categories match your filters</strong>
+            <a class="text-link" href="{{ url_for('catalog') }}">Clear filters</a>
+        </div>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

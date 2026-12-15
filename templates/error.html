@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block title %}{{ error_title }}{% endblock %}
+{% block breadcrumb %}Workspace{% endblock %}
+{% block content %}
+<header class="page-heading"><h1>{{ error_title }}</h1><p>{{ message }}</p></header>
+<a class="button primary" href="{{ url_for('home') }}">Back to dashboard</a>
+{% endblock %}

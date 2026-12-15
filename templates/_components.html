@@ -1,0 +1,29 @@
+{% from 'base.html' import icon %}
+{% macro stat(symbol, tone, label, value, caption) -%}
+<article class="stat card">
+    <span class="stat-icon {{ tone }}">{{ icon(symbol) }}</span>
+    <span class="stat-label">{{ label }}</span>
+    <strong class="stat-value">{{ value }}</strong>
+    <small>{{ caption }}</small>
+</article>
+{%- endmacro %}
+
+{% macro activity(row) -%}
+<li class="activity-row">
+    <img src="{{ url_for('image', record_id=row.id) }}" alt="" width="52" height="52" loading="lazy">
+    <div class="activity-label">
+        <a href="{{ url_for('result', record_id=row.id) }}">{{ row.crop }} · {{ row.disease }}</a>
+        <time datetime="{{ row.created_at }}">{{ row.created_at|timestamp }}</time>
+    </div>
+    <span class="pill {{ 'pill-healthy' if row.is_healthy else 'pill-issue' }}">{{ 'Healthy' if row.is_healthy else 'Disease / issue' }}</span>
+    <strong class="row-score">{{ '%.2f'|format(row.confidence) }}%</strong>
+</li>
+{%- endmacro %}
+
+{% macro guide(details) -%}
+<div class="guide">
+    <div><h3>Category overview</h3><p>{{ details.description }}</p></div>
+    <div><h3>Common symptoms</h3><p>{{ details.symptoms }}</p></div>
+    <div><h3>Recommended management</h3><p>{{ details.management }}</p></div>
+</div>
+{%- endmacro %}

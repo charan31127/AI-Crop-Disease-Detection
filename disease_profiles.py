@@ -1,0 +1,312 @@
+"""Field reference profiles keyed by the original PlantVillage labels."""
+from disease_info import get_disease_info
+
+
+SOURCES = {
+    "apple": ("UMN Extension", "https://apps.extension.umn.edu/garden/diagnose/plant/deciduous/apple/leavesspots.html"),
+    "cherry": ("UC Statewide IPM", "https://ipm.ucanr.edu/agriculture/cherry/powdery-mildew/"),
+    "corn": ("UMN Extension", "https://apps.extension.umn.edu/garden/diagnose/plant/vegetable/corn/leavesspotsstreaks.html"),
+    "grape_rot": ("Penn State Extension", "https://extension.psu.edu/grape-disease-black-rot"),
+    "esca": ("UC Statewide IPM", "https://ipm.ucanr.edu/agriculture/grape/esca-black-measles/"),
+    "grape_blight": ("Michigan State University Extension", "https://www.canr.msu.edu/grapes/uploads/files/GrapeGuide-PDF-final2020.pdf#page=85"),
+    "citrus": ("USDA APHIS", "https://www.aphis.usda.gov/plant-pests-diseases/citrus-diseases/citrus-greening-and-asian-citrus-psyllid"),
+    "peach": ("Ontario Crop IPM", "https://cropipm.omafra.gov.on.ca/en-ca/crops/peaches-and-nectarines/diseases/afa8beb9-8f92-4315-aac7-8366477c1245"),
+    "pepper": ("UC Statewide IPM", "https://ipm.ucanr.edu/agriculture/peppers/bacterial-spot/"),
+    "early": ("UMN Extension", "https://extension.umn.edu/agriculture/specialty-crops/vegetable-farming/disease-management/early-blight-in-tomato-and-potato"),
+    "late": ("UMN Extension", "https://extension.umn.edu/agriculture/specialty-crops/vegetable-farming/disease-management/late-blight"),
+    "squash": ("UMN Extension", "https://apps.extension.umn.edu/garden/diagnose/plant/vegetable/wintersquash/leavesspots.html"),
+    "strawberry": ("UC Statewide IPM", "https://ipm.ucanr.edu/home-and-landscape/leaf-scorch-of-strawberries/"),
+    "tomato_spots": ("UMN Extension", "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/yard-and-garden-problems/tomato-leaf-spot-diseases"),
+    "mold": ("UMN Extension", "https://extension.umn.edu/agriculture/specialty-crops/vegetable-farming/disease-management/tomato-leaf-mold"),
+    "mites": ("UC Statewide IPM", "https://ipm.ucanr.edu/home-and-landscape/spider-mites/"),
+    "target": ("UF/IFAS Extension", "https://ask.ifas.ufl.edu/publication/PP351"),
+    "curl": ("UC Statewide IPM", "https://ipm.ucanr.edu/agriculture/tomato/tomato-yellow-leaf-curl/"),
+    "mosaic": ("UMN Extension", "https://extension.umn.edu/agriculture/specialty-crops/vegetable-farming/disease-management/tomato-viruses"),
+    "dataset": ("TensorFlow Datasets", "https://www.tensorflow.org/datasets/catalog/plant_village"),
+}
+
+
+def profile(kind, agent, signs, context, lookalikes, actions, source):
+    publisher, url = SOURCES[source]
+    return {
+        "kind": kind, "agent": agent, "signs": signs, "context": context,
+        "lookalikes": lookalikes, "actions": actions, "source_name": publisher, "source_url": url,
+    }
+
+
+DISEASE_PROFILES = {
+    "Apple___Apple_scab": profile(
+        "Fungal disease", "Venturia inaequalis",
+        ("Look for olive patches with soft, uneven edges on young leaves.",
+         "Older lesions darken. Fruit may have rough corky spots or surface cracks."),
+        "Wet spring weather favors new infections. Fallen leaves can carry the fungus between seasons.",
+        "Cedar apple rust usually shows brighter orange spots. Black rot often has a pale center and a purple margin.",
+        "Check both leaves and fruit. Manage infected fallen leaves and ask about scab-resistant cultivars for future plantings.",
+        "apple",
+    ),
+    "Apple___Black_rot": profile(
+        "Fungal disease", "Apple black rot fungus",
+        ("Look for round, pale-centered leaf spots with purple borders.",
+         "Fruit may remain firm as it rots, then dry into dark mummies. Inspect branches for cankers."),
+        "Dead wood and mummified fruit are useful scouting clues, especially in stressed trees.",
+        "Scab is often olive-colored and irregular. Rust spots are typically bright orange or yellow.",
+        "Mark symptomatic branches, remove mummified fruit where practical, and confirm cankers before pruning.",
+        "apple",
+    ),
+    "Apple___Cedar_apple_rust": profile(
+        "Fungal disease", "Gymnosporangium juniperi-virginiana",
+        ("Look for bright yellow to orange spots on the upper leaf surface.",
+         "Check the corresponding area underneath for small fringed tubes as lesions mature."),
+        "The fungus alternates between apple or crabapple and susceptible junipers.",
+        "Apple scab tends to be olive to brown. Black rot spots usually have tan centers and dark margins.",
+        "Photograph both sides of the leaf and note nearby junipers. Ask about tolerant apple varieties if it recurs.",
+        "apple",
+    ),
+    "Cherry_(including_sour)___Powdery_mildew": profile(
+        "Fungal disease", "Cherry powdery mildew fungus",
+        ("Look for thin white growth on leaves and new shoots, especially on tender growth.",
+         "Check young foliage for curling or distortion and inspect fruit when present."),
+        "Sheltered canopy growth can make early colonies easy to miss.",
+        "Spray residue or dust can look white. Look for expanding colonies across several leaves.",
+        "Scout new shoots and the inside of the canopy. Improve airflow where practical and document whether patches expand.",
+        "cherry",
+    ),
+    "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot": profile(
+        "Fungal disease", "Cercospora species",
+        ("Look for long tan-to-gray rectangles with sides running along leaf veins.",
+         "Check lower leaves first and note whether lesions have reached leaves near the ear."),
+        "Humidity and crop residue can favor recurring disease in susceptible fields.",
+        "Northern corn leaf blight produces wider, cigar-shaped lesions. Common rust produces raised pustules.",
+        "Scout multiple parts of the field. Record hybrid, affected leaves and lesion progression before choosing management.",
+        "corn",
+    ),
+    "Corn_(maize)___Common_rust_": profile(
+        "Fungal disease", "Puccinia sorghi",
+        ("Check both leaf surfaces for raised cinnamon-brown pustules.",
+         "Older pustules can become darker. Affected leaves may yellow when infections are severe."),
+        "Cool, moist conditions and prolonged dew favor common rust.",
+        "Southern rust is worth checking when pustules occur mainly on the upper leaf surface.",
+        "Record pustule coverage and crop stage. Ask a local agronomist to distinguish the rusts when field damage is increasing.",
+        "corn",
+    ),
+    "Corn_(maize)___Northern_Leaf_Blight": profile(
+        "Fungal disease", "Exserohilum turcicum",
+        ("Look for elongated gray-green to tan lesions with tapering ends.",
+         "Inspect lower leaves and track whether lesions are appearing higher on the plant."),
+        "Extended wet weather favors expansion, especially in susceptible hybrids.",
+        "Gray leaf spot is narrower and rectangular. Inspect the shape of several mature lesions.",
+        "Photograph complete lesions and record which leaves are affected. Use field history when discussing hybrids and residue management.",
+        "corn",
+    ),
+    "Grape___Black_rot": profile(
+        "Fungal disease", "Grape black rot fungus",
+        ("Look for reddish-brown leaf spots with tiny embedded black dots.",
+         "Inspect grape clusters for shriveled, hard, dark berries that persist as mummies."),
+        "Wet weather and old mummified fruit help explain recurring vineyard outbreaks.",
+        "Leaf spots alone can resemble other grape diseases. Berry mummies and lesion dots provide extra clues.",
+        "Document leaves and clusters. Ask about removing fruit mummies and managing vineyard sanitation.",
+        "grape_rot",
+    ),
+    "Grape___Esca_(Black_Measles)": profile(
+        "Trunk disease complex", "Several wood-infecting fungi",
+        ("Look for yellow or red bands between veins that turn dry and brown.",
+         "Note whether symptoms are limited to one shoot. Check berries for small dark spots."),
+        "Esca is associated with grapevine wood disease. Leaf symptoms may be uneven across a vine.",
+        "Nutrient stress and other trunk diseases can produce similar discoloration. A leaf photo cannot distinguish wood disorders.",
+        "Tag the affected vine and record the pattern across shoots. Seek a vineyard adviser before removing wood or vines.",
+        "esca",
+    ),
+    "Grape___Leaf_blight_(Isariopsis_Leaf_Spot)": profile(
+        "Fungal leaf spot", "Pseudocercospora vitis",
+        ("Check several leaves for dark brown patches that enlarge or join.",
+         "Record leaf yellowing and early drop rather than relying on one isolated spot."),
+        "This category names a grape leaf-spot pattern in the dataset. Use your vineyard's recent disease history when interpreting it.",
+        "Black rot and other grape leaf spots can overlap in appearance. Inspect berries and both leaf surfaces.",
+        "Photograph the progression and submit representative leaves to a local diagnostic service if the cause is unclear.",
+        "grape_blight",
+    ),
+    "Orange___Haunglongbing_(Citrus_greening)": profile(
+        "Bacterial disease", "Huanglongbing-associated Liberibacter bacteria",
+        ("Look for blotchy yellow-green patterns that differ across the midrib.",
+         "Check the tree for yellow shoots, dieback and small or unevenly shaped fruit."),
+        "Citrus psyllids spread the disease. A tree can be infected before clear symptoms develop.",
+        "Some nutrient deficiencies produce more symmetrical patterns. Leaf appearance alone is insufficient to confirm citrus greening.",
+        "Photograph the tree and fruit. Ask your local plant health service about testing before moving suspect planting material.",
+        "citrus",
+    ),
+    "Peach___Bacterial_spot": profile(
+        "Bacterial disease", "Xanthomonas arboricola pv. pruni",
+        ("Look for small dark angular spots. Dead centers can fall out and leave small holes.",
+         "Inspect fruit for small dark pits and leaves for yellowing around damaged tissue."),
+        "Wet growing conditions favor spread. Leaves and fruit can show different stages of damage.",
+        "Insect feeding also leaves holes. Take note of the dark margins and any pitting on fruit.",
+        "Photograph leaves and fruit from the same tree. Avoid handling wet foliage and ask about tolerant cultivars if damage recurs.",
+        "peach",
+    ),
+    "Pepper,_bell___Bacterial_spot": profile(
+        "Bacterial disease", "Xanthomonas species",
+        ("Look underneath leaves for small angular, water-soaked spots that darken.",
+         "Check for early leaf drop and raised rough lesions on fruit."),
+        "Leaf wetness and splash can favor spread. Check whether symptoms cluster around recently planted material.",
+        "Fungal leaf spots and physical damage can resemble isolated lesions. Look at young and older spots together.",
+        "Avoid handling wet plants. Record the planting batch, check nearby plants, and seek confirmation before taking crop-wide action.",
+        "pepper",
+    ),
+    "Potato___Early_blight": profile(
+        "Fungal disease", "Alternaria species",
+        ("Look on older leaves for dry brown spots with rings like a target.",
+         "Inspect lower foliage for yellowing and the merging of older lesions."),
+        "Older or stressed foliage is often affected first.",
+        "Late blight tends to have rapidly expanding, irregular lesions. White growth near lesion edges is a reason to seek a prompt check.",
+        "Scout lower leaves, document progression, and discuss rotation and residue management for future plantings.",
+        "early",
+    ),
+    "Potato___Late_blight": profile(
+        "Oomycete disease", "Phytophthora infestans",
+        ("Look for irregular dark lesions that can appear wet or greasy.",
+         "In humid conditions, check the underside near active lesion edges for white growth. Examine stems and suspect tubers too."),
+        "Cool, wet weather can let an outbreak expand quickly.",
+        "Early blight lesions are usually drier and often show distinct concentric rings.",
+        "Contact a local crop adviser promptly if patches are spreading. Ask for sampling and handling guidance before moving suspect material.",
+        "late",
+    ),
+    "Squash___Powdery_mildew": profile(
+        "Fungal disease", "Cucurbit powdery mildew fungi",
+        ("Check older leaves on both surfaces for white, powder-like colonies.",
+         "Colonies can join into larger patches as affected leaves yellow."),
+        "Early patches can be hidden among older leaves in a dense canopy.",
+        "Some squash varieties have regular silvery leaf markings. Powdery mildew tends to form irregular surface colonies.",
+        "Compare older and newer leaves. Monitor spread and consider canopy spacing and resistant varieties where appropriate.",
+        "squash",
+    ),
+    "Strawberry___Leaf_scorch": profile(
+        "Fungal disease", "Diplocarpon earlianum",
+        ("Look for multiple small dark-purple spots scattered across leaflets.",
+         "Spots can merge, leaving red-brown tissue and a scorched appearance."),
+        "Inspect multiple leaflets because early spots can be small and unevenly distributed.",
+        "Common leaf spot often develops pale centers. Heat or water stress may cause marginal browning without scattered purple spots.",
+        "Photograph several leaflets, including early and advanced spots. Improve airflow and reduce leaf wetness where practical.",
+        "strawberry",
+    ),
+    "Tomato___Bacterial_spot": profile(
+        "Bacterial disease", "Xanthomonas species",
+        ("Check for small dark leaf spots, sometimes with a yellow halo.",
+         "Inspect green fruit for raised dark, rough spots and compare nearby plants."),
+        "Splash and prolonged leaf wetness can favor spread.",
+        "Septoria spots often have lighter centers with tiny dark dots. Fruit lesions are especially useful here.",
+        "Avoid working wet plants and reduce splash during watering. Save photos of fruit and leaves for a local diagnosis.",
+        "tomato_spots",
+    ),
+    "Tomato___Early_blight": profile(
+        "Fungal disease", "Alternaria species",
+        ("Inspect lower, older leaves for expanding brown lesions with concentric rings.",
+         "Look for yellowing around lesions and inspect the stem end of any affected fruit."),
+        "Symptoms commonly begin near the base of the plant and progress upward.",
+        "Septoria spots are often smaller and pale-centered. Target spot can also form rings, so compare the canopy and fruit.",
+        "Reduce soil splash, water near the base, and monitor whether symptoms move upward. Consider rotation for later plantings.",
+        "early",
+    ),
+    "Tomato___Late_blight": profile(
+        "Oomycete disease", "Phytophthora infestans",
+        ("Look for rapidly enlarging, irregular brown patches with pale or water-soaked edges.",
+         "In humid weather check leaf undersides at lesion margins for white growth and inspect stems and fruit."),
+        "Persistent cool, damp weather favors rapid disease progress.",
+        "Early blight more often shows dry target-like rings. Drought scorch often follows leaf margins.",
+        "Seek a prompt local diagnosis when symptoms expand rapidly. Ask how to handle affected plants and nearby potatoes.",
+        "late",
+    ),
+    "Tomato___Leaf_Mold": profile(
+        "Fungal disease", "Passalora fulva",
+        ("Look for pale yellow patches on the upper side of older leaves.",
+         "Check the matching areas underneath for velvety olive or brown growth."),
+        "High humidity in protected growing areas favors this disease.",
+        "Powdery mildew is often whitish. The pairing of yellow patches above and olive growth below is a stronger clue.",
+        "Check ventilation, spacing and overnight humidity. Monitor the undersides of neighboring plants.",
+        "mold",
+    ),
+    "Tomato___Septoria_leaf_spot": profile(
+        "Fungal disease", "Septoria lycopersici",
+        ("Look for numerous small spots with pale centers and dark borders on lower leaves.",
+         "Use a hand lens to check pale centers for tiny black specks."),
+        "Leaf splash and wet foliage help explain infections starting low on the plant.",
+        "Early blight usually has larger spots with rings. Bacterial spot is worth considering when fruit has rough raised lesions.",
+        "Reduce splash, inspect lower foliage regularly, and compare several spots before making a management decision.",
+        "tomato_spots",
+    ),
+    "Tomato___Spider_mites Two-spotted_spider_mite": profile(
+        "Mite damage", "Tetranychus urticae",
+        ("Look for fine pale stippling that progresses to bronzing.",
+         "Check leaf undersides with a hand lens for mites, eggs or fine webbing."),
+        "Scouting the undersides is especially useful when the upper surface only shows pale dots.",
+        "Thrips and stress can discolor leaves. Webbing and visible mites support the mite explanation.",
+        "Inspect several leaves and nearby plants. Ask about integrated pest management if counts and damage are increasing.",
+        "mites",
+    ),
+    "Tomato___Target_Spot": profile(
+        "Fungal disease", "Corynespora cassiicola",
+        ("Look for small leaf lesions with tan centers and darker margins deep inside the canopy.",
+         "Inspect fruit for small sunken flecks that can enlarge into pits."),
+        "Interior foliage can thin as symptoms progress, even while outer leaves appear less affected.",
+        "Early blight also has ringed spots. Interior defoliation and pitted fruit are useful clues, but lesions overlap.",
+        "Check inside the canopy and photograph affected fruit. Seek lab confirmation when target spot and early blight look similar.",
+        "target",
+    ),
+    "Tomato___Tomato_Yellow_Leaf_Curl_Virus": profile(
+        "Viral disease", "Tomato yellow leaf curl virus",
+        ("Inspect new growth for small leaves that curl upward and turn yellow at the edges.",
+         "Look for shortened spacing between leaves, stunting and flower drop across the plant."),
+        "Whiteflies can spread the virus. Check young plants and nearby foliage.",
+        "Heat or watering stress can roll otherwise normally sized leaves. Check whether yellowing and stunting accompany the curl.",
+        "Record plant origin and check for whiteflies. Consult a crop adviser about confirmation and locally suitable vector management.",
+        "curl",
+    ),
+    "Tomato___Tomato_mosaic_virus": profile(
+        "Viral disease", "Tomato mosaic virus",
+        ("Look for irregular light and dark green mottling that persists on several leaves.",
+         "Check whether new leaves are distorted and whether plant growth is uneven."),
+        "Handling and contaminated equipment can transfer some tomato mosaic viruses between plants.",
+        "Other viruses, herbicide injury and nutrient problems may overlap. A leaf image cannot identify a specific mosaic virus.",
+        "Avoid handling suspect plants before healthy plants, clean shared tools and seek a diagnostic test if symptoms recur.",
+        "mosaic",
+    ),
+}
+
+
+HEALTHY_CHECKS = {
+    "Apple": "Compare leaves from several branches and inspect fruit for corky spots, pits or rotting areas.",
+    "Blueberry": "Compare young and mature leaves across branches. If yellowing is widespread, check soil and watering conditions.",
+    "Cherry_(including_sour)": "Inspect tender shoots and shaded leaf surfaces for white patches or distortion.",
+    "Corn_(maize)": "Compare lower leaves with leaves near the ear and look for persistent streaks, lesions or pustules.",
+    "Grape": "Inspect several shoots and check clusters for shriveled berries and leaves for between-vein discoloration.",
+    "Peach": "Inspect both young leaves and fruit. Monitor persistent dark spots, holes and pitting.",
+    "Pepper,_bell": "Check leaf undersides and young fruit for small dark spots or rough raised lesions.",
+    "Potato": "Inspect lower leaves and stems on neighboring plants, especially after wet weather.",
+    "Raspberry": "Compare leaflets on multiple canes. Inspect new growth and cane bases if one section declines.",
+    "Soybean": "Inspect upper and lower leaves across several plants and note whether discoloration follows a field pattern.",
+    "Strawberry": "Compare old and new leaflets across the row. Monitor recurring purple spots or browning.",
+    "Tomato": "Check older and younger leaves, both leaf surfaces, and nearby stems and fruit.",
+}
+
+
+def validate_profile_coverage(labels):
+    guide_labels = set(DISEASE_PROFILES) | {f"{crop}___healthy" for crop in HEALTHY_CHECKS}
+    if guide_labels != set(labels):
+        raise ValueError("Disease library profiles must cover the original model labels.")
+
+
+def get_profile(label):
+    if label in DISEASE_PROFILES:
+        return get_disease_info(label) | DISEASE_PROFILES[label]
+    crop = label.split("___", 1)[0]
+    return {
+        "description": "This class represents a healthy-looking leaf of the selected crop in PlantVillage.",
+        **profile(
+            "Healthy class", "Visual reference class",
+            ("Compare foliage from several parts of the plant in natural light.",
+             "Look for unusual spots, deposits, mottling or insect damage on both leaf surfaces."),
+            "One clear image is only a snapshot. Early infection, root issues and symptoms outside the frame can go unseen.",
+            "Natural color and shape vary with cultivar, leaf age and light. Persistent changes across several plants deserve a closer look.",
+            HEALTHY_CHECKS[crop],
+            "dataset",
+        ),
+    }

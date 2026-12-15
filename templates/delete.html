@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Delete Analysis{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('history') }}">History</a> <span>/</span> Delete analysis{% endblock %}
+{% block content %}
+<header class="page-heading"><h1>Delete analysis</h1></header>
+<section class="card panel narrow">
+    <h2>{{ record.crop }} · {{ record.disease }}</h2>
+    <p>Delete the saved result and image for <strong>{{ record.filename }}</strong>?</p>
+    <p>This permanently removes the record from the workspace.</p>
+    <form method="post" action="{{ url_for('delete', record_id=record.id) }}" class="form-actions">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <a class="button secondary" href="{{ url_for('history') }}">Cancel</a>
+        <button class="button danger" type="submit">{{ icon('trash') }} Delete analysis</button>
+    </form>
+</section>
+{% endblock %}

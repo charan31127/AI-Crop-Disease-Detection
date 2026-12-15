@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}Analyze Leaf{% endblock %}
+{% block breadcrumb %}Workspace <span>/</span> Analyze Leaf{% endblock %}
+{% block content %}
+<header class="page-heading"><h1>Analyze a leaf</h1><p>Upload a clear photo of a single leaf to compare it with the PlantVillage categories.</p></header>
+<div class="analyze-grid">
+    <section class="card panel upload-panel" aria-labelledby="upload-heading">
+        <div class="panel-heading"><div><h2 id="upload-heading">Leaf image</h2><p>JPG, JPEG, or PNG · Up to 5 MB</p></div><span class="panel-icon">{{ icon('scan') }}</span></div>
+        <form id="upload-form" method="post" action="{{ url_for('analyze') }}" enctype="multipart/form-data" data-max-bytes="{{ config.UPLOAD_MAX_BYTES }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="drop-zone" id="drop-zone">
+                <img id="preview" class="preview" alt="Selected leaf image" hidden>
+                <div class="upload-placeholder" id="upload-placeholder">
+                    <span class="stat-icon mint">{{ icon('upload') }}</span>
+                    <strong>Drag and drop your image here</strong>
+                    <span>or choose a file from your device</span>
+                </div>
+                <div class="file-control">
+                    <input type="file" id="leaf-file" name="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" required>
+                    <label for="leaf-file" class="button secondary">{{ icon('upload') }} Browse image</label>
+                </div>
+                <span class="file-name" id="file-name"></span>
+            </div>
+            <p id="upload-error" class="notice error" role="alert"{% if not error %} hidden{% endif %}>{{ error or '' }}</p>
+            <div class="upload-progress" id="upload-progress" hidden>
+                <progress id="progress-bar" max="100" aria-label="Image upload progress"></progress>
+            </div>
+            <p id="upload-status" role="status" class="upload-status"></p>
+            <div class="form-actions"><button class="button primary" type="submit" id="analyze-button">{{ icon('scan') }} Analyze image</button></div>
+        </form>
+    </section>
+    <aside class="card panel photo-guide">
+        <div class="panel-heading"><div><h2>Photo tips</h2></div><span class="panel-icon">{{ icon('leaf') }}</span></div>
+        <ul class="tips">
+            <li><span class="stat-icon mint">{{ icon('scan') }}</span><div><strong>Frame one leaf</strong><p>Keep the whole leaf in view against a plain background.</p></div></li>
+            <li><span class="stat-icon mint">{{ icon('sun') }}</span><div><strong>Use even light</strong><p>Avoid harsh shadows, glare and strong backlighting.</p></div></li>
+            <li><span class="stat-icon mint">{{ icon('image') }}</span><div><strong>Keep detail sharp</strong><p>Make spots, edges and changes in color easy to see.</p></div></li>
+        </ul>
+        <div class="notice neutral">{{ screening_note }}</div>
+    </aside>
+</div>
+{% endblock %}
